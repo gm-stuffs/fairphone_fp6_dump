@@ -1,0 +1,23 @@
+
+
+on property:persist.radio.boot.CID=*
+    exec u:r:fpconfig_utild:s0 root root -- /system_ext/bin/fpconfig_util w 1 ${persist.radio.boot.CID}
+
+on property:persist.sys.fp.tft.date=*
+    exec u:r:fpconfig_utild:s0 root root -- /system_ext/bin/fpconfig_util w 2 ${persist.sys.fp.tft.date}
+
+on property:persist.sys.locale=*
+    exec u:r:fpconfig_utild:s0 root root -- /system_ext/bin/fpconfig_util w 3 ${persist.sys.locale}
+
+on property:persist.sys.switchcount=*
+    exec u:r:fpconfig_utild:s0 root root -- /system_ext/bin/fpconfig_util w 4 ${persist.sys.switchcount}
+
+on property:persist.odm.ccode=*
+    exec u:r:fpconfig_utild:s0 root root -- /system_ext/bin/fpconfig_util w 5 ${persist.odm.ccode}
+
+on property:sys.fp.update_tar=true
+    exec u:r:tctd:s0 root root -- /vendor/bin/trace_util s 2048 54
+
+on boot
+    exec u:r:fpconfig_utild:s0 root root -- /system_ext/bin/fpconfig_util r 2
+

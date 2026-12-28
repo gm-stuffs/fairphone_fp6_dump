@@ -1,0 +1,75 @@
+#!/system/bin/sh
+#
+# connectivity_logging.sh - Collect WiFi driver&FW logs or BT HCI logs to /sdcard
+# so they can be pulled from user builds via adb.
+#
+# Logs are originally written by cnss_diag to /data/vendor/wifi/wlan_logs/.
+# This service copy them to /sdcard/BugReport/wlan_logs/.
+# Also BT HCI log /data/misc/bluetooth/logs -> /sdcard/BugReport/bt_hci_logs
+#
+
+LOG_TAG="connectivity_logging"
+LOG_NAME="${0}:"
+logi ()
+{
+  /system/bin/log -t $LOG_TAG -p i "$LOG_NAME $@"
+}
+
+LOG_SRC=$1
+LOG_DST=$2
+LOG_ERR="/data/media/0/BugReport/connectivity_logging.err"
+
+if [ -z "$LOG_SRC" ] || [ -z "$LOG_DST" ]; then
+    logi "Missing args";
+    exit 1;
+fi
+
+if [ ! -d "/data/media/0" ]; then
+    logi "Wait up to 30 s for /data/media/0 to be accessible"
+    count=0
+    while [ ! -d "/data/media/0" ] && [ "$count" -lt 30 ]; do
+        sleep 1
+        count=$((count + 1))
+    done
+fi
+
+logi "/data/media/0 is accessible"
+umask 0007
+
+mkdir -m 0770 -p "$LOG_DST"
+
+if [ -d "$LOG_DST" ]; then
+    logi "Created $LOG_DST"
+else
+    logi "Failed to create $LOG_DST"
+fi
+
+# Sync: copy all new / updated files
+#while true; do
+    if [ -d "$LOG_SRC" ]; then
+        # ensure dest exists
+        if [ ! -d "$LOG_DST" ]; then
+            logi "$LOG_DST not exist, creating"
+            mkdir -p "$LOG_DST" 2>$LOG_ERR
+        fi
+
+        # copy files safely: skip if no files
+        set -- "$LOG_SRC"/*
+        if [ -e "$1" ]; then
+            for f in "$LOG_SRC"/*; do
+                if [ -f "$f" ]; then
+                    # logi "Copying $(basename \"$f\")"
+                    cp -f "$f" "$LOG_DST/"
+                    if [ $? -ne 0 ]; then
+			logi "$(date): cp failed $f -> $LOG_DST"
+                    fi
+                fi
+            done
+        else
+            logi "No files to copy"
+        fi
+    fi
+#   logi "Sleep 5 s"
+#   sleep 5
+#done
+

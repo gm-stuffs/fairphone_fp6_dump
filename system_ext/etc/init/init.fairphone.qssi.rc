@@ -1,0 +1,4 @@
+on property:ro.build.fingerprint=*
+    setprop ro.product.build.fingerprint ${ro.build.fingerprint}
+    setprop ro.system.build.fingerprint ${ro.build.fingerprint}
+    setprop ro.system_ext.build.fingerprint ${ro.build.fingerprint}

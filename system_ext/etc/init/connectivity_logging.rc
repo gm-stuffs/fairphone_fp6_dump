@@ -1,0 +1,21 @@
+# WLAN log collection service: copy /data/vendor/wifi/wlan_logs to
+# /sdcard/BugReport/wlan_logs so logs are accessible on user builds.
+# Start via: Utils.setSystemProperties(ctx, "ctl.start", "wlan_logging")
+# BT HCI log collection service: copy /data/misc/bluetooth/logs to
+# /data/media/0/BugReport/bt_hci_logs so logs are accessible on user builds.
+# Start via: Utils.setSystemProperties(ctx, "ctl.start", "bt_logging")
+service bt_logging /system_ext/bin/connectivity_logging "/data/misc/bluetooth/logs" "/data/media/0/BugReport/bt_hci_logs"
+    class late_start
+    user shell
+    group system sdcard_rw media_rw bluetooth
+    seclabel u:r:connectivity_logging:s0
+    oneshot
+    disabled
+
+service wlan_logging /vendor/bin/sh -c "log -t wlan_logging collecting; mkdir -p /data/media/0/BugReport/wlan_logs; cd /data/vendor/wifi/wlan_logs && tar cf - *.txt|tar -C /data/media/0/BugReport/wlan_logs -xf - "
+    class late_start
+    user shell
+    group system sdcard_rw media_rw wifi
+    seclabel u:object_r:vendor_wcnss_service_exec:s0
+    oneshot
+    disabled

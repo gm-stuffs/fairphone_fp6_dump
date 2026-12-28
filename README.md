@@ -1,0 +1,20 @@
+## qssi_64-user 17 FP6.SREL.17.48.0 XS16 release-keys
+- Manufacturer: fairphone
+- Platform: volcano
+- Codename: FP6
+- Brand: Fairphone
+- Flavor: qssi_64-user
+- Release Version: 17
+- Kernel Version: 6.1.157
+- Id: FP6.SREL.17.48.0
+- Incremental: XS16
+- Tags: release-keys
+- CPU Abilist: arm64-v8a
+- A/B Device: true
+- Treble Device: true
+- Locale: en-US
+- Screen Density: xxxhdpi
+- Fingerprint: Fairphone/FP6/FP6:17/FP6.SREL.17.48.0/XS16:user/release-keys
+- OTA version: 
+- Branch: qssi_64-user-17-FP6.SREL.17.48.0-XS16-release-keys
+- Repo: fairphone_fp6_dump

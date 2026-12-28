@@ -1,0 +1,109 @@
+
+on post-fs-data
+   mkdir /data/endusertest
+   chmod 0771 /data/endusertest
+   chown system system /data/endusertest
+   restorecon /data/endusertest
+
+service smcd /system/bin/smcd
+    class main
+    disabled
+    oneshot
+    user system
+    capabilities SYSLOG NET_RAW
+    group system readproc everybody log
+    socket smcd seqpacket 0660 system system
+    seclabel u:r:smcd:s0
+
+
+
+service fp_diag_mdlog /vendor/bin/diag_mdlog -s 128 -n 20 -f /sdcard/Bugreport/diag_logs/Diag.cfg -o /sdcard/BugReport/diag_logs/ -c
+    disabled
+    oneshot
+    user shell
+    group system oem_2901 sdcard_rw sdcard_r media_rw
+    seclabel u:r:qlogd:s0
+
+service fp_diag_mdlog_l /vendor/bin/diag_mdlog -s 128 -n 200 -f /sdcard/Bugreport/diag_logs/Diag.cfg -o /sdcard/BugReport/diag_logs/ -c
+    disabled
+    oneshot
+    user shell
+    group system oem_2901 sdcard_rw sdcard_r media_rw
+    seclabel u:r:qlogd:s0
+
+service fp_kill_dm /vendor/bin/diag_mdlog -k
+    disabled
+    oneshot
+    user shell
+    group system oem_2901 sdcard_rw sdcard_r media_rw
+    seclabel u:r:qlogd:s0
+
+
+on property:sys.boot_completed=1
+    start smcd
+
+on property:ro.crypto.type=block && property:vold.decrypt=trigger_restart_framework
+    wait /mnt/user/0/primary
+    start smcd
+
+on property:vendor.fp.mdlog.enable=0
+    start fp_kill_dm
+
+# add for Feedback->crash->Tombstone Dumpable to control Tombstone Enable/Disable
+on property:persist.sys.tombstone.enable=*
+    write /proc/sys/fs/suid_dumpable ${persist.sys.tombstone.enable}
+    
+    
+on property:vendor.fp.feedback.copy_logs=1
+    start smcd_copy_logs
+    setprop vendor.fp.feedback.copy_logs 0
+
+on property:sys.feedback.enable_sensors_debug=1
+    setprop persist.vendor.sensors.debug.hal v
+    setprop persist.vendor.sensors.debug.stats true
+    setprop persist.vendor.sensors.no_audio true
+    setprop persist.vendor.sensors.debug.ssc_latency true
+
+on property:sys.feedback.enable_sensors_debug=0
+    setprop persist.vendor.sensors.debug.hal ""
+    setprop persist.vendor.sensors.debug.stats false
+    setprop persist.vendor.sensors.no_audio false
+    setprop persist.vendor.sensors.debug.ssc_latency false
+
+on property:sys.feedback.enable_bluetooth_debug=1
+    setprop persist.log.tag.bluetooth verbose
+    setprop persist.vendor.service.bdroid.soclog 7
+    setprop persist.bluetooth.btsnooplogmode full
+
+on property:sys.feedback.enable_bluetooth_debug=0
+    setprop persist.log.tag.bluetooth ""
+    setprop persist.vendor.service.bdroid.soclog ""
+    setprop persist.bluetooth.btsnooplogmode ""
+
+service smcd_copy_logs /system/bin/smcd_copy_logs.sh
+    user root
+    group shell
+    seclabel u:r:vold:s0   
+    
+on property:vendor.fp.feedback.copy_wlan_logs=1
+    start smcd_copy_wlan_logs
+    setprop vendor.fp.feedback.copy_wlan_logs 0
+    
+service smcd_copy_wlan_logs /system/bin/smcd_copy_wlan_logs.sh
+    user root
+    group shell
+    seclabel u:r:vold:s0   
+    
+service diag_mdlog_start_audio /system/vendor/bin/diag_mdlog -c
+    class late_start
+    user root
+    group system oem_2901 oem_2902 sdcard_rw sdcard_r media_rw shell
+    disabled
+    oneshot
+
+service diag_mdlog_stop_audio /system/vendor/bin/diag_mdlog -k
+    class late_start
+    user shell
+    group system oem_2901 sdcard_rw sdcard_r media_rw
+    disabled
+    oneshot
